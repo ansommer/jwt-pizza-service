@@ -114,9 +114,12 @@ orderRouter.post(
         body: JSON.stringify(factoryRequestBody),
       });
       j = await r.json();
+      const factoryMessage = j?.message
+        ?? `Factory returned HTTP ${r.status}${r.statusText ? ` ${r.statusText}` : ''}`;
       logger.log(r.ok ? 'info' : 'error', 'factory', {
         userId: req.user?.id ?? null,
         statusCode: r.status,
+        message: factoryMessage,
         reqBody: factoryRequestBody,
         resBody: j,
       });
