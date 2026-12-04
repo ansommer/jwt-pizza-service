@@ -11,10 +11,11 @@ fi
 host=${1%/}
 pid1=""
 pid2=""
+pid3=""
 
 cleanup() {
   echo "Terminating traffic loops..."
-  for pid in "$pid1" "$pid2"; do
+  for pid in "$pid1" "$pid2" "$pid3"; do
     if [ -n "$pid" ]; then
       kill "$pid" 2>/dev/null || true
       wait "$pid" 2>/dev/null || true
@@ -53,7 +54,6 @@ login() {
 logout() {
   curl --fail --silent --show-error -X DELETE "$host/api/auth" \
     -H "Authorization: Bearer $1" >/dev/null
-  echo "Logged out traffic user."
 }
 
 echo "Registering a traffic user..."
@@ -73,7 +73,6 @@ order_body=$(jq -cn --argjson target "$order_target" --argjson item "$menu_item"
 # Simulate a user browsing the menu every 30 seconds.
 while true; do
   curl --fail --silent --show-error "$host/api/order/menu" >/dev/null
-  echo "Requested menu successfully."
   sleep 30
 done &
 pid1=$!
@@ -81,15 +80,20 @@ pid1=$!
 # Simulate a registered diner logging in, ordering one pizza, and logging out.
 while true; do
   token=$(login "$email" "$password")
-  echo "Logged in traffic user."
   curl --fail --silent --show-error -X POST "$host/api/order" \
     -H 'Content-Type: application/json' \
     -H "Authorization: Bearer $token" \
     --data "$order_body" >/dev/null
-  echo "Placed one-pizza order successfully."
   logout "$token"
   sleep 50
 done &
 pid2=$!
 
-wait "$pid1" "$pid2"
+# Emit a progress message every ten minutes instead of logging every request.
+while true; do
+  sleep 600
+  echo "Traffic simulation is still running."
+done &
+pid3=$!
+
+wait "$pid1" "$pid2" "$pid3"
