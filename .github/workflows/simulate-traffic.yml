@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 185
     env:
-      TRAFFIC_TEST_HOST: ${{ vars.TRAFFIC_TEST_HOST }}
+      TRAFFIC_TEST_HOST: ${{ secrets.TRAFFIC_TEST_HOST }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -17,7 +17,7 @@ jobs:
       - name: Validate traffic test host
         run: |
           if [[ -z "$TRAFFIC_TEST_HOST" ]]; then
-            echo "Set the TRAFFIC_TEST_HOST repository variable to the staging service URL."
+            echo "Set the TRAFFIC_TEST_HOST repository secret to the staging service URL."
             exit 1
           fi
           if [[ "$TRAFFIC_TEST_HOST" != https://* ]]; then
