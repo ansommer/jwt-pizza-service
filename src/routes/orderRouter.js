@@ -116,6 +116,7 @@ orderRouter.post(
       j = await r.json();
       logger.log(r.ok ? 'info' : 'error', 'factory', {
         userId: req.user?.id ?? null,
+        statusCode: r.status,
         reqBody: factoryRequestBody,
         resBody: j,
       });
