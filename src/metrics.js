@@ -1,6 +1,7 @@
 const config = require('./config');
 const os = require('os');
 const si = require('systeminformation');
+const instanceId = `${os.hostname()}:${process.pid}`;
 
 const requests = {
   total: 0,
@@ -178,7 +179,10 @@ async function sendMetricsPeriodically(period) {
         metrics.push(createMetric('memory_percent', getMemoryUsagePercentage(), '%', 'gauge', 'asDouble', {}));
         metrics.push(createMetric('active_users', getActiveUserCount(), '1', 'gauge', 'asInt', {}));
         Object.keys(requests).forEach((method) => {
-          metrics.push(createMetric('requests', requests[method], '1', 'sum', 'asInt', { method }));
+          metrics.push(createMetric('requests', requests[method], '1', 'sum', 'asInt', {
+            method,
+            instance_id: instanceId,
+          }));
         });
         metrics.push(createMetric('authentication_success', authAttempts.success, '1', 'sum', 'asInt', {}));
         metrics.push(createMetric('authentication_failure', authAttempts.failure, '1', 'sum', 'asInt', {}));
