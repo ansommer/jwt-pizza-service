@@ -1,0 +1,29 @@
+name: Simulate Traffic
+
+on:
+  workflow_dispatch:
+
+jobs:
+  simulate-traffic:
+    name: Simulate traffic for three hours
+    runs-on: ubuntu-latest
+    timeout-minutes: 185
+    env:
+      TRAFFIC_TEST_HOST: ${{ vars.TRAFFIC_TEST_HOST }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Validate traffic test host
+        run: |
+          if [[ -z "$TRAFFIC_TEST_HOST" ]]; then
+            echo "Set the TRAFFIC_TEST_HOST repository variable to the staging service URL."
+            exit 1
+          fi
+          if [[ "$TRAFFIC_TEST_HOST" != https://* ]]; then
+            echo "TRAFFIC_TEST_HOST must use HTTPS."
+            exit 1
+          fi
+
+      - name: Run traffic simulation
+        run: timeout --signal=INT --kill-after=30s 3h bash simulate_traffic.sh "$TRAFFIC_TEST_HOST"
