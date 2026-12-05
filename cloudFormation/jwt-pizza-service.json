@@ -152,6 +152,31 @@
           }
         ]
       }
+    },
+    "BlockPhpIndexProbes": {
+      "Type": "AWS::ElasticLoadBalancingV2::ListenerRule",
+      "Properties": {
+        "Actions": [
+          {
+            "Type": "fixed-response",
+            "FixedResponseConfig": {
+              "StatusCode": "404",
+              "ContentType": "text/plain",
+              "MessageBody": "Not found"
+            }
+          }
+        ],
+        "Conditions": [
+          {
+            "Field": "path-pattern",
+            "Values": ["/index.php*"]
+          }
+        ],
+        "ListenerArn": {
+          "Ref": "Listener"
+        },
+        "Priority": 1
+      }
     }
   },
 
