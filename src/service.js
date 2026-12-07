@@ -56,13 +56,15 @@ app.use((err, req, res, next) => {
   logger.log('error', 'exception', {
     name: err.name,
     message: err.message,
+    stack: err.stack,
     method: req.method,
     path: req.originalUrl,
     statusCode: err.statusCode ?? 500,
     userId: req.user?.id ?? null,
   });
-  res.status(err.statusCode ?? 500).json({ message: err.message, stack: err.stack });
-  next();
+  const statusCode = err.statusCode ?? 500;
+  const message = statusCode >= 500 ? 'Internal server error' : err.message;
+  res.status(statusCode).json({ message });
 });
 
 module.exports = app;
