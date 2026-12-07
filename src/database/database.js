@@ -158,7 +158,14 @@ class DB {
         const query = `UPDATE user SET ${params.join(', ')} WHERE id=${userId}`;
         await this.query(connection, query);
       }
-      return this.getUser(email, password);
+      const userResult = await this.query(connection, `SELECT id, name, email FROM user WHERE id=?`, [userId]);
+      const updatedUser = userResult[0];
+      if (!updatedUser) {
+        throw new StatusCodeError('unknown user', 404);
+      }
+      const roleResult = await this.query(connection, `SELECT * FROM userRole WHERE userId=?`, [userId]);
+      updatedUser.roles = roleResult.map((r) => ({ objectId: r.objectId || undefined, role: r.role }));
+      return updatedUser;
     } finally {
       connection.end();
     }
