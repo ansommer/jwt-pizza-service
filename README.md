@@ -39,6 +39,16 @@ You can get the documentation for all endpoints by making the following request.
 curl localhost:3000/api/docs
 ```
 
+### Create the first administrator
+
+The service does not create an administrator with a default password. After starting the service and creating the database, create an administrator with a unique password:
+
+```sh
+ADMIN_PASSWORD="your-unique-password" node src/init.js "Admin" "admin@example.com"
+```
+
+Set `ADMIN_PASSWORD` in your environment or deployment secret manager. Do not put a real password in source control. The password is hashed before it is stored.
+
 ## Development notes
 
 Install the required packages.

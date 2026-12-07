@@ -1,12 +1,17 @@
-const { Role, DB } = require('./database/database.js');
+const [name, email] = process.argv.slice(2);
+const config = require('./config.js');
+const password = config.admin.password;
 
-if (process.argv.length < 5) {
-  console.log('Usage: node init.js <name> <email> <password>');
+if (!name || !email || !password) {
+  console.error('Usage: ADMIN_PASSWORD=<password> node init.js <name> <email>');
   process.exit(1);
 }
 
-const name = process.argv[2];
-const email = process.argv[3];
-const password = process.argv[4];
+const { Role, DB } = require('./database/database.js');
 const user = { name, email, password, roles: [{ role: Role.Admin }] };
-DB.addUser(user).then((r) => console.log('created user: ', r));
+DB.addUser(user)
+  .then((r) => console.log('created user: ', r))
+  .catch((err) => {
+    console.error('Failed to create administrator:', err.message);
+    process.exitCode = 1;
+  });
