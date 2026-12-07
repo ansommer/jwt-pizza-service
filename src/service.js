@@ -52,7 +52,7 @@ app.use('*', (req, res) => {
 });
 
 // Default error handler for all exceptions and errors.
-app.use((err, req, res, next) => {
+app.use((err, req, res) => {
   logger.log('error', 'exception', {
     name: err.name,
     message: err.message,
