@@ -250,11 +250,18 @@ class DB {
     try {
       const orderResult = await this.query(connection, `INSERT INTO dinerOrder (dinerId, franchiseId, storeId, date) VALUES (?, ?, ?, now())`, [user.id, order.franchiseId, order.storeId]);
       const orderId = orderResult.insertId;
+      const items = [];
       for (const item of order.items) {
-        const menuId = await this.getID(connection, 'id', item.menuId, 'menu');
-        await this.query(connection, `INSERT INTO orderItem (orderId, menuId, description, price) VALUES (?, ?, ?, ?)`, [orderId, menuId, item.description, item.price]);
+        const menuResult = await this.query(connection, `SELECT id, price FROM menu WHERE id=?`, [item.menuId]);
+        const menuItem = menuResult[0];
+        if (!menuItem) {
+          throw new StatusCodeError('unknown menu item', 404);
+        }
+        const orderItem = { ...item, menuId: menuItem.id, price: menuItem.price };
+        await this.query(connection, `INSERT INTO orderItem (orderId, menuId, description, price) VALUES (?, ?, ?, ?)`, [orderId, menuItem.id, item.description, menuItem.price]);
+        items.push(orderItem);
       }
-      return { ...order, id: orderId };
+      return { ...order, items, id: orderId };
     } finally {
       connection.end();
     }
